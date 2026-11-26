@@ -1,0 +1,9 @@
+log_pipeline
+build/
+*.o
+*.d
+out.log
+*.swp
+*~
+.vscode/
+.idea/

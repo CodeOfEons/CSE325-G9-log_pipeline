@@ -42,7 +42,7 @@ static void usage(FILE *f, const char *prog)
         "  --msg-bytes=B        payload bytes, 16..%u (default %u)\n"
         "  --slots=N            ring slots, 1..4096 (default %u)\n"
         "  --batch=N            messages per ring slot, 1..1024 (default %u)\n"
-        "  --rate=PCT           sensor rate as percent of maximum, 1..100\n"
+        "  --rate=PCT           sensor rate, 1..100 percent of 50000 msg/s per sensor (100 = unlimited)\n"
         "  --experiment=NAME    experiment label for CSV output\n"
         "  --param-name=NAME    parameter label for CSV output\n"
         "  --param-value=VALUE  parameter value for CSV output\n"

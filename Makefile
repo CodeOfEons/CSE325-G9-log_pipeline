@@ -68,6 +68,8 @@ test: $(BIN)
 	@fail=0; for m in $(MODES); do \
 	  out=$$(./$(BIN) --mode=$$m --items=2000 2>&1) || fail=1; \
 	  echo "$$out" | grep '^CHECK .*PASS'; \
+	  passes=$$(printf '%s\n' "$$out" | grep -c '^CHECK .*PASS' || true); \
+	  if [ "$$passes" -ne 6 ]; then fail=1; fi; \
 	  if echo "$$out" | grep -q 'FAIL'; then fail=1; fi; \
 	done; exit $$fail
 

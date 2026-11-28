@@ -6,7 +6,7 @@ SRCS   = $(wildcard src/*.c)
 OBJS   = $(patsubst src/%.c,build/%.o,$(SRCS))
 MODES  = pipe mq shm_sem shm_monitor
 
-.PHONY: all run test clean
+.PHONY: all run test test-monitor clean
 
 all: $(BIN)
 
@@ -17,10 +17,19 @@ build/%.o: src/%.c
 	@mkdir -p build
 	$(CC) $(CFLAGS) -c $< -o $@
 
+build/monitor_test: tests/monitor_test.c build/monitor.o
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
 -include $(OBJS:.o=.d)
 
 run: $(BIN)
 	./$(BIN) --mode=shm_sem --items=1000 --verbose
+
+test-monitor: build/monitor_test
+	@set -e; i=0; while [ $$i -lt 100 ]; do \
+	  out=$$(./build/monitor_test) || { echo "$$out"; exit 1; }; \
+	  i=$$((i + 1)); \
+	done; echo "monitor_test PASS: 100 consecutive runs"
 
 test: $(BIN)
 	@fail=0; for m in $(MODES); do \

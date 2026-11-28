@@ -6,7 +6,7 @@ SRCS   = $(wildcard src/*.c)
 OBJS   = $(patsubst src/%.c,build/%.o,$(SRCS))
 MODES  = pipe mq shm_sem shm_monitor
 
-.PHONY: all run test test-monitor clean
+.PHONY: all run test test-monitor test-channels clean
 
 all: $(BIN)
 
@@ -17,7 +17,10 @@ build/%.o: src/%.c
 	@mkdir -p build
 	$(CC) $(CFLAGS) -c $< -o $@
 
-build/monitor_test: tests/monitor_test.c build/monitor.o
+build/monitor_test: scripts/monitor_test.c build/monitor.o
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+build/channel_test: scripts/channel_test.c build/ipc.o build/chan_pipe.o build/chan_mq.o build/chan_shm.o build/monitor.o
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
 -include $(OBJS:.o=.d)
@@ -30,6 +33,13 @@ test-monitor: build/monitor_test
 	  out=$$(./build/monitor_test) || { echo "$$out"; exit 1; }; \
 	  i=$$((i + 1)); \
 	done; echo "monitor_test PASS: 100 consecutive runs"
+
+test-channels: build/channel_test
+	@set -e; for m in pipe mq; do \
+	  for b in 16 256 4096 65536; do \
+	    timeout 20 ./build/channel_test $$m $$b 8; \
+	  done; \
+	done
 
 test: $(BIN)
 	@fail=0; for m in $(MODES); do \

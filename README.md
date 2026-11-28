@@ -33,6 +33,9 @@ check that `ls /dev/mqueue` works and mount it if needed:
     make run        one demo run
     make test       every correct mode once, PASS lines only
     make test-monitor   monitor library test (forked bounded buffer), 100 runs
+    make test-channels  pipe and mq channel test (4 senders, 2 receivers, 16 B to 64 KB)
+    make test-rings     shared-memory ring test (packing, batching, nosync failure)
+    make test-aggregator  reorder, stats table and dashboard test (semaphore and monitor)
     make clean      remove binaries and leftover IPC objects
 
 Requires Linux or WSL2, gcc, and POSIX semaphores and message queues.

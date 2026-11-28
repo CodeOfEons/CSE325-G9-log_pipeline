@@ -69,7 +69,7 @@ int writer_run(const cfg_t *cfg, shared_t *sh, chan_t *t3)
                 (unsigned long long)lat);
         delivered++;
         if (g_res)
-            g_res->items = delivered;
+            g_res->items++;
 
         byte = &seen[rec.sensor][rec.seq / 8];
         bit = (unsigned char)(1u << (rec.seq % 8));
@@ -89,6 +89,7 @@ int writer_run(const cfg_t *cfg, shared_t *sh, chan_t *t3)
     }
 
     if (g_res) {
+        g_res->items = delivered;
         for (i = 0; i < cfg->sensors; i++) {
             uint32_t s;
             for (s = 0; s < cfg->items; s++) {

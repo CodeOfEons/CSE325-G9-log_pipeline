@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #define MAX_CHILDREN (MAX_SENSORS + MAX_PARSERS + 3)
+#define NOSYNC_WATCHDOG_SECS 15
 
 typedef struct {
     pid_t pid;
@@ -282,6 +283,7 @@ int main(int argc, char **argv)
     int bad = 0;
     uint64_t start_ns, end_ns;
     double elapsed_s;
+    int watchdog_secs = WATCHDOG_SECS;
 
     setvbuf(stdout, NULL, _IONBF, 0);
     install_signal_handlers();
@@ -290,6 +292,9 @@ int main(int argc, char **argv)
         usage(stderr, argv[0]);
         return 2;
     }
+
+    if (cfg.mode == MODE_NOSYNC)
+        watchdog_secs = NOSYNC_WATCHDOG_SECS;
 
     memset(chans, 0, sizeof(chans));
     memset(children, 0, sizeof(children));
@@ -334,7 +339,7 @@ int main(int argc, char **argv)
         nchildren++;
     }
 
-    alarm(WATCHDOG_SECS);
+    alarm(watchdog_secs);
     if (wait_children(children, nchildren))
         bad = 1;
     alarm(0);
@@ -349,12 +354,14 @@ fork_failed:
     elapsed_s = (double)(end_ns - start_ns) / 1000000000.0;
 
     if (watchdog_seen) {
-        printf("CHECK watchdog: FAIL (timeout after %d seconds)\n", WATCHDOG_SECS);
+        printf("CHECK watchdog: FAIL (timeout after %d seconds)\n", watchdog_secs);
         bad = 1;
-    } else if (sigint_seen) {
+    }
+    if (sigint_seen) {
         printf("CHECK run: FAIL (interrupted by SIGINT)\n");
         bad = 1;
-    } else if (!bad) {
+    }
+    if (!sigint_seen) {
         if (report_run(&cfg, sh, elapsed_s) != 0)
             bad = 1;
     }

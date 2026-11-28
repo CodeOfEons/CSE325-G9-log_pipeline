@@ -6,7 +6,7 @@ SRCS   = $(wildcard src/*.c)
 OBJS   = $(patsubst src/%.c,build/%.o,$(SRCS))
 MODES  = pipe mq shm_sem shm_monitor
 
-.PHONY: all run test test-monitor test-channels clean
+.PHONY: all run test test-monitor test-channels test-rings clean
 
 all: $(BIN)
 
@@ -21,6 +21,9 @@ build/monitor_test: scripts/monitor_test.c build/monitor.o
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
 build/channel_test: scripts/channel_test.c build/ipc.o build/chan_pipe.o build/chan_mq.o build/chan_shm.o build/monitor.o
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+build/ring_packing_test: scripts/ring_packing_test.c build/ipc.o build/chan_pipe.o build/chan_mq.o build/chan_shm.o build/monitor.o
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
 -include $(OBJS:.o=.d)
@@ -40,6 +43,19 @@ test-channels: build/channel_test
 	    timeout 20 ./build/channel_test $$m $$b 8; \
 	  done; \
 	done
+
+test-rings: build/channel_test build/ring_packing_test
+	@set -e; ./build/ring_packing_test; for m in shm_sem shm_monitor; do \
+	  for batch in 1 16; do \
+	    timeout 20 ./build/channel_test $$m 256 17 4 2 $$batch 4; \
+	  done; \
+	done; \
+	timeout 20 ./build/channel_test nosync 256 16 1 1 1 4; \
+	failed=0; for i in $$(seq 1 30); do \
+	  if ! timeout 20 ./build/channel_test nosync 65536 16 4 2 1 4 >/dev/null 2>&1; then failed=1; break; fi; \
+	done; \
+	if [ $$failed -eq 1 ]; then echo "nosync P=4 failed as expected (attempt $$i)"; \
+	else echo "nosync P=4 never failed in 30 attempts"; exit 1; fi
 
 test: $(BIN)
 	@fail=0; for m in $(MODES); do \

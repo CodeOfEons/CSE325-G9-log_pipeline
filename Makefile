@@ -6,7 +6,7 @@ SRCS   = $(wildcard src/*.c)
 OBJS   = $(patsubst src/%.c,build/%.o,$(SRCS))
 MODES  = pipe mq shm_sem shm_monitor
 
-.PHONY: all run test test-monitor test-channels test-rings clean
+.PHONY: all run test test-monitor test-channels test-rings test-aggregator clean
 
 all: $(BIN)
 
@@ -26,6 +26,9 @@ build/channel_test: scripts/channel_test.c build/ipc.o build/chan_pipe.o build/c
 build/ring_packing_test: scripts/ring_packing_test.c build/ipc.o build/chan_pipe.o build/chan_mq.o build/chan_shm.o build/monitor.o
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
+build/aggregator_test: scripts/aggregator_test.c build/ipc.o build/chan_pipe.o build/chan_mq.o build/chan_shm.o build/monitor.o build/aggregator.o build/dashboard.o build/stats.o
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
 -include $(OBJS:.o=.d)
 
 run: $(BIN)
@@ -43,6 +46,10 @@ test-channels: build/channel_test
 	    timeout 20 ./build/channel_test $$m $$b 8; \
 	  done; \
 	done
+
+test-aggregator: build/aggregator_test
+	@set -e; timeout 20 ./build/aggregator_test shm_sem; \
+	timeout 20 ./build/aggregator_test shm_monitor
 
 test-rings: build/channel_test build/ring_packing_test
 	@set -e; ./build/ring_packing_test; for m in shm_sem shm_monitor; do \

@@ -12,6 +12,7 @@ struct chan {
     int fd[2];
     mqd_t mq;
     char mq_name[64];
+    size_t mq_wire;
     ring_t *ring;
     unsigned char *ring_data;
     frame_lock_t *flock;

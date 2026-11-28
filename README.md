@@ -40,6 +40,14 @@ check that `ls /dev/mqueue` works and mount it if needed:
 
 Requires Linux or WSL2, gcc, and POSIX semaphores and message queues.
 
+## Experiments
+
+    scripts/run_experiments.sh           full run of E1 to E5, 5 repeats, writes results/E1.csv to E5.csv,
+                                         results/machine_info.txt and results/E5_sync_loc.txt
+    scripts/run_experiments.sh --quick   one repeat with small sizes, for a fast check
+
+Run make first. A full run takes a while; do not use the machine for other work meanwhile.
+
 ## Options
 
 To be filled in when the program is complete.

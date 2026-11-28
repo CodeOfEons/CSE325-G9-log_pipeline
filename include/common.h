@@ -166,6 +166,26 @@ static inline int sync_post(sem_t *s)
     return sem_post(s);
 }
 
+static inline uint32_t fnv_step(uint32_t h, uint32_t byte)
+{
+    return (h ^ (byte & 0xffu)) * 16777619u;
+}
+
+static inline uint32_t msg_checksum(uint16_t sensor, uint32_t seq,
+                                    const unsigned char *payload, size_t len)
+{
+    uint32_t h = 2166136261u;
+    size_t i;
+
+    h = fnv_step(h, sensor);
+    h = fnv_step(h, sensor >> 8);
+    for (i = 0; i < 4; i++)
+        h = fnv_step(h, seq >> (8 * i));
+    for (i = 0; i < len; i++)
+        h = fnv_step(h, payload[i]);
+    return h;
+}
+
 static inline int res_slot(const cfg_t *cfg, role_t role, int idx)
 {
     switch (role) {

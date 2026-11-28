@@ -14,6 +14,7 @@
 #define MAX_PAYLOAD     65536u
 #define REORDER_WINDOW  65536u
 #define WATCHDOG_SECS   60
+#define NOSYNC_WATCHDOG_SECS 15
 #define IPC_PREFIX      "/g9_"
 #define N_CHANNELS      3
 #define GUARD_MUL       2654435761u

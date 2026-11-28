@@ -11,7 +11,6 @@
 #include <unistd.h>
 
 #define MAX_CHILDREN (MAX_SENSORS + MAX_PARSERS + 3)
-#define NOSYNC_WATCHDOG_SECS 15
 
 typedef struct {
     pid_t pid;
@@ -281,9 +280,9 @@ int main(int argc, char **argv)
     int nchildren = 0;
     int i;
     int bad = 0;
+    int watchdog_secs = WATCHDOG_SECS;
     uint64_t start_ns, end_ns;
     double elapsed_s;
-    int watchdog_secs = WATCHDOG_SECS;
 
     setvbuf(stdout, NULL, _IONBF, 0);
     install_signal_handlers();
@@ -293,11 +292,10 @@ int main(int argc, char **argv)
         return 2;
     }
 
-    if (cfg.mode == MODE_NOSYNC)
-        watchdog_secs = NOSYNC_WATCHDOG_SECS;
-
     memset(chans, 0, sizeof(chans));
     memset(children, 0, sizeof(children));
+    if (cfg.mode == MODE_NOSYNC)
+        watchdog_secs = NOSYNC_WATCHDOG_SECS;
 
     sh = ipc_create(&cfg);
     if (!sh)
@@ -339,7 +337,7 @@ int main(int argc, char **argv)
         nchildren++;
     }
 
-    alarm(watchdog_secs);
+    alarm((unsigned)watchdog_secs);
     if (wait_children(children, nchildren))
         bad = 1;
     alarm(0);

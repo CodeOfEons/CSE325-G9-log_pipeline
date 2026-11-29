@@ -1,6 +1,5 @@
 #ifndef COMMON_H
 #define COMMON_H
-
 #include <errno.h>
 #include <semaphore.h>
 #include <stddef.h>

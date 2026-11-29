@@ -1,0 +1,8 @@
+ring_sem_loc: 26
+ring_monitor_loc: 26
+stats_sem_read_lock_loc: 18
+stats_sem_write_lock_loc: 2
+stats_monitor_rw_loc: 37
+monitor_library_loc: 42
+shm_sem_sync_total_loc: 46
+shm_monitor_sync_total_loc: 105

@@ -8,3 +8,5 @@ results/logs/
 *~
 .vscode/
 .idea/
+bonus/zero_copy_bonus
+bonus/results/*.csv
